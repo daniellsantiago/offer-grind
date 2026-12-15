@@ -1,6 +1,6 @@
-# interview-rat: context and decisions
+# offer-machine: context and decisions
 
-**Project name:** interview-rat (repo/PyPI: `interview-rat`; Python module: `interview_rat`)
+**Project name:** offer-machine (repo/PyPI: `offer-machine`; Python module: `interview_rat`)
 The name describes the user, someone obsessed with the hiring process, so it covers the whole future scope: stories, CVs, job pipeline and interview analysis.
 
 Last discussion: 2026-12-15. Context document for planning the first task.
