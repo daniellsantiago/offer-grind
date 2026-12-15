@@ -1,4 +1,4 @@
-# offer-machine: architecture and data model
+# offer-grind: architecture and data model
 
 **Date:** 2026-12-15
 **Status:** accepted
@@ -153,11 +153,11 @@ CREATE UNIQUE INDEX one_base_per_focus
 ## Repo structure
 
 ```text
-offer-machine/
+offer-grind/
 ├── specs/
 ├── instructions/
 ├── migrations/
-├── src/offer_machine/
+├── src/offer_grind/
 │   ├── mcp_server.py
 │   ├── services/
 │   ├── repositories/

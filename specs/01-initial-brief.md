@@ -1,6 +1,6 @@
-# offer-machine: context and decisions
+# offer-grind: context and decisions
 
-**Project name:** offer-machine (repo/PyPI: `offer-machine`; Python module: `offer_machine`)
+**Project name:** offer-grind (repo/PyPI: `offer-grind`; Python module: `offer_grind`)
 The name describes the user, someone obsessed with the hiring process, so it covers the whole future scope: stories, CVs, job pipeline and interview analysis.
 
 Last discussion: 2026-12-15. Context document for planning the first task.
