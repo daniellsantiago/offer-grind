@@ -1,6 +1,6 @@
 from mcp.server import MCPServer
 
-from offer_grind.schemas.experience import ExperienceResponse
+from offer_grind.schemas.experience import ExperienceCreate, ExperienceResponse
 from offer_grind.services.experience_service import ExperienceService
 
 
@@ -12,3 +12,8 @@ def register_experience_handlers(
     def list_experiences() -> list[ExperienceResponse]:
         """List all professional experiences ordered from most recent to oldest."""
         return experience_service.list_experiences()
+
+    @server.tool()
+    def save_experience(data: ExperienceCreate) -> ExperienceResponse:
+        """Save a new professional experience to the database."""
+        return experience_service.create_experience(data)
