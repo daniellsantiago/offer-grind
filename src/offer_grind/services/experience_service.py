@@ -2,7 +2,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from offer_grind.models.experience import Experience
-from offer_grind.schemas.experience import ExperienceCreate, ExperienceResponse
+from offer_grind.schemas.experience import (
+    ExperienceCreate,
+    ExperienceResponse,
+    ExperienceUpdate,
+)
 
 
 class ExperienceService:
@@ -33,6 +37,34 @@ class ExperienceService:
                 stack=data.stack,
             )
             session.add(experience)
+            session.commit()
+            session.refresh(experience)
+            return ExperienceResponse.model_validate(experience)
+
+    def update_experience(
+        self,
+        experience_id: int,
+        data: ExperienceUpdate,
+    ) -> ExperienceResponse:
+        with self._session_factory() as session:
+            experience = session.get(Experience, experience_id)
+            if experience is None:
+                raise ValueError(f"Experience {experience_id} not found.")
+
+            updates = data.model_dump(exclude_unset=True)
+            if not updates:
+                return ExperienceResponse.model_validate(experience)
+
+            next_start_date = updates.get("start_date", experience.start_date)
+            next_end_date = updates.get("end_date", experience.end_date)
+            if next_end_date is not None and next_end_date < next_start_date:
+                raise ValueError(
+                    "end_date must be greater than or equal to start_date."
+                )
+
+            for field, value in updates.items():
+                setattr(experience, field, value)
+
             session.commit()
             session.refresh(experience)
             return ExperienceResponse.model_validate(experience)

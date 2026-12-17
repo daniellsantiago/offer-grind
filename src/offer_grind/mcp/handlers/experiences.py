@@ -1,6 +1,10 @@
 from mcp.server import MCPServer
 
-from offer_grind.schemas.experience import ExperienceCreate, ExperienceResponse
+from offer_grind.schemas.experience import (
+    ExperienceCreate,
+    ExperienceResponse,
+    ExperienceUpdate,
+)
 from offer_grind.services.experience_service import ExperienceService
 
 
@@ -17,3 +21,11 @@ def register_experience_handlers(
     def save_experience(data: ExperienceCreate) -> ExperienceResponse:
         """Save a new professional experience to the database."""
         return experience_service.create_experience(data)
+
+    @server.tool()
+    def update_experience(
+        experience_id: int,
+        data: ExperienceUpdate,
+    ) -> ExperienceResponse:
+        """Update an existing professional experience by id."""
+        return experience_service.update_experience(experience_id, data)

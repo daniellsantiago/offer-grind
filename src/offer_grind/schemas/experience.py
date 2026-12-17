@@ -28,6 +28,26 @@ class ExperienceCreate(BaseModel):
         return self
 
 
+class ExperienceUpdate(BaseModel):
+    company: str | None = None
+    role: str | None = None
+    location: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    url: str | None = None
+    stack: list[str] | None = None
+
+    @field_validator("company", "role")
+    @classmethod
+    def validate_non_empty_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Field must not be empty.")
+        return stripped
+
+
 class ExperienceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
