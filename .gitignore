@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+opencode.json
+.vscode
+.DS_Store
