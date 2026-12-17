@@ -28,6 +28,7 @@ Local MCP server backed by PostgreSQL to store professional experiences and iter
 ## MCP Surface
 
 ### Tools
+- `get_workflow_guide` — Load the official instructions for `profile_onboarding` or `refine_story`.
 - `list_experiences` — List all professional experiences ordered from most recent to oldest.
 - `save_experience` — Save a new professional experience.
 - `update_experience` — Update an existing experience by `id`.

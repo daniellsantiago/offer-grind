@@ -5,7 +5,8 @@ Build the user's baseline professional history (experiences + initial story draf
 
 ## Initial Context
 1. Call `list_experiences` and `list_stories` first to see what is already recorded.
-2. Never re-ask facts that are already saved.
+2. Briefly tell the user what is currently stored in their `offer-grind` MCP database and that this flow will structure and save their baseline experiences and story drafts there.
+3. Never re-ask facts that are already saved.
 
 ## Rules
 - **Language**: Mirror the user's language in conversation. Keep `raw_notes` in the user's original words and language. If the target language for stored structured fields (`title`, `role`, STAR) is not yet stated, ask once before saving and follow the user's choice for the rest of the session.
