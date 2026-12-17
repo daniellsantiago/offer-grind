@@ -7,6 +7,7 @@ authors = [
     { name = "Daniel Santiago", email = "danielsantiago111@hotmail.com" }
 ]
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
     "alembic>=1.20.1",
     "mcp[cli]>=2.3.0",
