@@ -11,7 +11,15 @@ def create_mcp_server(
     experience_service: ExperienceService,
     story_service: StoryService,
 ) -> MCPServer:
-    server = MCPServer("offer-grind")
+    server = MCPServer(
+        "offer-grind",
+        description=("Career experience and STAR behavioral interview story manager."),
+        instructions=(
+            "Manage the user's career experiences and STAR behavioral interview "
+            "stories.\n"
+            "Prefer the server's MCP prompts for guided workflows."
+        ),
+    )
     register_experience_handlers(server, experience_service)
     register_story_handlers(server, story_service)
     register_prompt_handlers(server)
