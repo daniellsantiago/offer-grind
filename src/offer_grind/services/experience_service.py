@@ -1,6 +1,9 @@
+from uuid import UUID
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from offer_grind.database import open_tenant_session
 from offer_grind.models.experience import Experience
 from offer_grind.schemas.experience import (
     ExperienceCreate,
@@ -13,11 +16,15 @@ class ExperienceService:
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
 
-    def list_experiences(self) -> list[ExperienceResponse]:
-        with self._session_factory() as session:
-            stmt = select(Experience).order_by(
-                Experience.start_date.desc(),
-                Experience.id.desc(),
+    def list_experiences(self, user_id: UUID) -> list[ExperienceResponse]:
+        with open_tenant_session(self._session_factory, user_id) as session:
+            stmt = (
+                select(Experience)
+                .where(Experience.user_id == user_id)
+                .order_by(
+                    Experience.start_date.desc(),
+                    Experience.id.desc(),
+                )
             )
             experiences = session.scalars(stmt).all()
             return [
@@ -25,9 +32,14 @@ class ExperienceService:
                 for experience in experiences
             ]
 
-    def create_experience(self, data: ExperienceCreate) -> ExperienceResponse:
-        with self._session_factory() as session:
+    def create_experience(
+        self,
+        user_id: UUID,
+        data: ExperienceCreate,
+    ) -> ExperienceResponse:
+        with open_tenant_session(self._session_factory, user_id) as session:
             experience = Experience(
+                user_id=user_id,
                 company=data.company,
                 role=data.role,
                 location=data.location,
@@ -43,11 +55,16 @@ class ExperienceService:
 
     def update_experience(
         self,
-        experience_id: int,
+        user_id: UUID,
+        experience_id: UUID,
         data: ExperienceUpdate,
     ) -> ExperienceResponse:
-        with self._session_factory() as session:
-            experience = session.get(Experience, experience_id)
+        with open_tenant_session(self._session_factory, user_id) as session:
+            stmt = select(Experience).where(
+                Experience.id == experience_id,
+                Experience.user_id == user_id,
+            )
+            experience = session.scalar(stmt)
             if experience is None:
                 raise ValueError(f"Experience {experience_id} not found.")
 

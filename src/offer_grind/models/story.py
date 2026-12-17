@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -6,9 +7,8 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
-    Identity,
-    Integer,
     Text,
+    Uuid,
     func,
     text,
 )
@@ -27,9 +27,19 @@ class Story(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(Integer, Identity(always=True), primary_key=True)
-    experience_id: Mapped[int] = mapped_column(
-        ForeignKey("experiences.id"),
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    experience_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("experiences.id", ondelete="CASCADE"),
         nullable=False,
     )
     title: Mapped[str] = mapped_column(Text, nullable=False)
@@ -97,9 +107,19 @@ class Story(Base):
 class StoryRevision(Base):
     __tablename__ = "story_revisions"
 
-    id: Mapped[int] = mapped_column(Integer, Identity(always=True), primary_key=True)
-    story_id: Mapped[int] = mapped_column(
-        ForeignKey("stories.id"),
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    story_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("stories.id", ondelete="CASCADE"),
         nullable=False,
     )
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)

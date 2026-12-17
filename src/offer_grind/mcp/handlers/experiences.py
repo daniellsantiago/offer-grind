@@ -1,5 +1,8 @@
+from uuid import UUID
+
 from mcp.server import MCPServer
 
+from offer_grind.auth.context import get_required_user_id
 from offer_grind.schemas.experience import (
     ExperienceCreate,
     ExperienceResponse,
@@ -15,17 +18,21 @@ def register_experience_handlers(
     @server.tool()
     def list_experiences() -> list[ExperienceResponse]:
         """List all professional experiences ordered from most recent to oldest."""
-        return experience_service.list_experiences()
+        return experience_service.list_experiences(get_required_user_id())
 
     @server.tool()
     def save_experience(data: ExperienceCreate) -> ExperienceResponse:
         """Save a new professional experience to the database."""
-        return experience_service.create_experience(data)
+        return experience_service.create_experience(get_required_user_id(), data)
 
     @server.tool()
     def update_experience(
-        experience_id: int,
+        experience_id: UUID,
         data: ExperienceUpdate,
     ) -> ExperienceResponse:
         """Update an existing professional experience by id."""
-        return experience_service.update_experience(experience_id, data)
+        return experience_service.update_experience(
+            get_required_user_id(),
+            experience_id,
+            data,
+        )

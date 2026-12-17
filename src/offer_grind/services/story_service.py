@@ -1,6 +1,9 @@
+from uuid import UUID
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from offer_grind.database import open_tenant_session
 from offer_grind.models.experience import Experience
 from offer_grind.models.story import Story, StoryRevision
 from offer_grind.schemas.story import (
@@ -18,12 +21,17 @@ class StoryService:
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
 
-    def create_story(self, data: StoryCreate) -> StoryResponse:
-        with self._session_factory() as session:
-            if session.get(Experience, data.experience_id) is None:
+    def create_story(self, user_id: UUID, data: StoryCreate) -> StoryResponse:
+        with open_tenant_session(self._session_factory, user_id) as session:
+            experience_stmt = select(Experience.id).where(
+                Experience.id == data.experience_id,
+                Experience.user_id == user_id,
+            )
+            if session.scalar(experience_stmt) is None:
                 raise ValueError(f"Experience {data.experience_id} not found.")
 
             story = Story(
+                user_id=user_id,
                 experience_id=data.experience_id,
                 title=data.title,
                 situation=data.situation,
@@ -42,11 +50,12 @@ class StoryService:
 
     def list_stories(
         self,
-        experience_id: int | None = None,
+        user_id: UUID,
+        experience_id: UUID | None = None,
         status: StoryStatus | None = None,
     ) -> list[StorySummary]:
-        with self._session_factory() as session:
-            stmt = select(Story)
+        with open_tenant_session(self._session_factory, user_id) as session:
+            stmt = select(Story).where(Story.user_id == user_id)
             if experience_id is not None:
                 stmt = stmt.where(Story.experience_id == experience_id)
             if status is not None:
@@ -57,11 +66,16 @@ class StoryService:
 
     def get_story(
         self,
-        story_id: int,
+        user_id: UUID,
+        story_id: UUID,
         include_raw_notes: bool = False,
     ) -> StoryResponse:
-        with self._session_factory() as session:
-            story = session.get(Story, story_id)
+        with open_tenant_session(self._session_factory, user_id) as session:
+            stmt = select(Story).where(
+                Story.id == story_id,
+                Story.user_id == user_id,
+            )
+            story = session.scalar(stmt)
             if story is None:
                 raise ValueError(f"Story {story_id} not found.")
             response = StoryResponse.model_validate(story)
@@ -69,9 +83,18 @@ class StoryService:
                 return response.model_copy(update={"raw_notes": None})
             return response
 
-    def update_story(self, story_id: int, data: StoryUpdate) -> StoryResponse:
-        with self._session_factory() as session:
-            story = session.get(Story, story_id)
+    def update_story(
+        self,
+        user_id: UUID,
+        story_id: UUID,
+        data: StoryUpdate,
+    ) -> StoryResponse:
+        with open_tenant_session(self._session_factory, user_id) as session:
+            stmt = select(Story).where(
+                Story.id == story_id,
+                Story.user_id == user_id,
+            )
+            story = session.scalar(stmt)
             if story is None:
                 raise ValueError(f"Story {story_id} not found.")
 
@@ -95,7 +118,13 @@ class StoryService:
                 )
 
             snapshot = StoryResponse.model_validate(story).model_dump(mode="json")
-            session.add(StoryRevision(story_id=story.id, snapshot=snapshot))
+            session.add(
+                StoryRevision(
+                    user_id=user_id,
+                    story_id=story.id,
+                    snapshot=snapshot,
+                )
+            )
 
             for field, value in updates.items():
                 setattr(story, field, value)

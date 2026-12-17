@@ -19,15 +19,42 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
+def _enable_rls(table_name: str) -> None:
+    op.execute(f"ALTER TABLE {table_name} ENABLE ROW LEVEL SECURITY")
+    op.execute(f"ALTER TABLE {table_name} FORCE ROW LEVEL SECURITY")
+    op.execute(
+        f"""
+        CREATE POLICY {table_name}_tenant_isolation ON {table_name}
+        USING (
+            user_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid
+        )
+        WITH CHECK (
+            user_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid
+        )
+        """
+    )
+
+
 def upgrade() -> None:
     """Upgrade schema."""
     op.create_table(
         "stories",
-        sa.Column("id", sa.Integer(), sa.Identity(always=True), primary_key=True),
+        sa.Column(
+            "id",
+            sa.Uuid(),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column(
             "experience_id",
-            sa.Integer(),
-            sa.ForeignKey("experiences.id"),
+            sa.Uuid(),
+            sa.ForeignKey("experiences.id", ondelete="CASCADE"),
             nullable=False,
         ),
         sa.Column("title", sa.Text(), nullable=False),
@@ -96,14 +123,27 @@ def upgrade() -> None:
             name="ck_stories_status",
         ),
     )
+    op.create_index("ix_stories_user_id", "stories", ["user_id"])
+    _enable_rls("stories")
 
     op.create_table(
         "story_revisions",
-        sa.Column("id", sa.Integer(), sa.Identity(always=True), primary_key=True),
+        sa.Column(
+            "id",
+            sa.Uuid(),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column(
             "story_id",
-            sa.Integer(),
-            sa.ForeignKey("stories.id"),
+            sa.Uuid(),
+            sa.ForeignKey("stories.id", ondelete="CASCADE"),
             nullable=False,
         ),
         sa.Column("snapshot", postgresql.JSONB(), nullable=False),
@@ -114,9 +154,17 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
         ),
     )
+    op.create_index("ix_story_revisions_user_id", "story_revisions", ["user_id"])
+    _enable_rls("story_revisions")
 
 
 def downgrade() -> None:
     """Downgrade schema."""
+    op.execute(
+        "DROP POLICY IF EXISTS story_revisions_tenant_isolation ON story_revisions"
+    )
+    op.drop_index("ix_story_revisions_user_id", table_name="story_revisions")
     op.drop_table("story_revisions")
+    op.execute("DROP POLICY IF EXISTS stories_tenant_isolation ON stories")
+    op.drop_index("ix_stories_user_id", table_name="stories")
     op.drop_table("stories")

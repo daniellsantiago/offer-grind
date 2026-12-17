@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal, Self
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -48,7 +49,7 @@ def validate_ready_story(
 
 
 class StoryCreate(BaseModel):
-    experience_id: int
+    experience_id: UUID
     title: str
     situation: str = ""
     task: str = ""
@@ -106,8 +107,8 @@ class StoryUpdate(BaseModel):
 class StorySummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    experience_id: int
+    id: UUID
+    experience_id: UUID
     title: str
     status: StoryStatus
     updated_at: datetime
@@ -116,8 +117,8 @@ class StorySummary(BaseModel):
 class StoryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    experience_id: int
+    id: UUID
+    experience_id: UUID
     title: str
     situation: str
     task: str
