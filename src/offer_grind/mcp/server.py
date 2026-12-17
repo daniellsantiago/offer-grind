@@ -17,7 +17,7 @@ def create_mcp_server(
         instructions=(
             "Manage the user's career experiences and STAR behavioral interview "
             "stories.\n"
-            "Prefer the server's MCP prompts for guided workflows."
+            "Suggest the server's MCP prompts to the user for guided workflows."
         ),
     )
     register_experience_handlers(server, experience_service)
