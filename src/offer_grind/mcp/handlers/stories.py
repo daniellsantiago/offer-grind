@@ -1,5 +1,3 @@
-from importlib.resources import files
-
 from mcp.server import MCPServer
 
 from offer_grind.schemas.story import (
@@ -10,15 +8,6 @@ from offer_grind.schemas.story import (
     StoryUpdate,
 )
 from offer_grind.services.story_service import StoryService
-
-
-def _load_prompt(filename: str) -> str:
-    return (
-        files("offer_grind.prompts")
-        .joinpath(filename)
-        .read_text(encoding="utf-8")
-        .strip()
-    )
 
 
 def register_story_handlers(
@@ -39,16 +28,14 @@ def register_story_handlers(
         return story_service.list_stories(experience_id=experience_id, status=status)
 
     @server.tool()
-    def get_story(story_id: int) -> StoryResponse:
-        """Get the full details of a story by id."""
-        return story_service.get_story(story_id)
+    def get_story(story_id: int, include_raw_notes: bool = False) -> StoryResponse:
+        """Get story details by id. Set include_raw_notes=True to include raw_notes."""
+        return story_service.get_story(
+            story_id,
+            include_raw_notes=include_raw_notes,
+        )
 
     @server.tool()
     def update_story(story_id: int, data: StoryUpdate) -> StoryResponse:
         """Save a revision snapshot of the current story, then apply updates."""
         return story_service.update_story(story_id, data)
-
-    @server.prompt()
-    def interview_setup() -> str:
-        """Guide the MCP client through interviewing the user for STAR stories."""
-        return _load_prompt("interview_setup.md")

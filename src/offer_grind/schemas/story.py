@@ -125,7 +125,7 @@ class StoryResponse(BaseModel):
     result: str
     metrics: list[StoryMetric]
     no_metrics: bool
-    raw_notes: str
+    raw_notes: str | None = None
     status: StoryStatus
     created_at: datetime
     updated_at: datetime

@@ -55,12 +55,19 @@ class StoryService:
             stories = session.scalars(stmt).all()
             return [StorySummary.model_validate(story) for story in stories]
 
-    def get_story(self, story_id: int) -> StoryResponse:
+    def get_story(
+        self,
+        story_id: int,
+        include_raw_notes: bool = False,
+    ) -> StoryResponse:
         with self._session_factory() as session:
             story = session.get(Story, story_id)
             if story is None:
                 raise ValueError(f"Story {story_id} not found.")
-            return StoryResponse.model_validate(story)
+            response = StoryResponse.model_validate(story)
+            if not include_raw_notes:
+                return response.model_copy(update={"raw_notes": None})
+            return response
 
     def update_story(self, story_id: int, data: StoryUpdate) -> StoryResponse:
         with self._session_factory() as session:
