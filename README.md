@@ -28,7 +28,8 @@ Local MCP server backed by PostgreSQL to store professional experiences and iter
 ## MCP Surface
 
 ### Tools
-- `get_workflow_guide` — Load the official instructions for `profile_onboarding` or `refine_story`.
+- `get_workflow_guide` — Load the official instructions for `profile_onboarding`, `refine_story`, or `tailor_cv_to_job`.
+- `get_profile_snapshot` — Fetch all experiences with their non-archived stories (drafts include `raw_notes`, ready stories omit it) and `missing_fields` in a single call.
 - `list_experiences` — List all professional experiences ordered from most recent to oldest.
 - `save_experience` — Save a new professional experience.
 - `update_experience` — Update an existing experience by `id`.
@@ -40,6 +41,7 @@ Local MCP server backed by PostgreSQL to store professional experiences and iter
 ### Prompts
 - `profile_onboarding` — Guide initial collection of experiences and story drafts.
 - `refine_story` — Interview and iteratively refine a story for Senior SWE behavioral interviews.
+- `tailor_cv_to_job` — Recommend the best stories per experience for a specific job description, with warnings and gaps.
 
 ## Development Checks
 

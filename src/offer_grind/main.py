@@ -6,6 +6,7 @@ from offer_grind.database import create_database_engine, create_session_factory
 from offer_grind.mcp.server import create_mcp_server
 from offer_grind.services.auth_service import AuthService
 from offer_grind.services.experience_service import ExperienceService
+from offer_grind.services.profile_service import ProfileService
 from offer_grind.services.story_service import StoryService
 
 
@@ -17,7 +18,12 @@ def main() -> None:
         auth_service = AuthService(session_factory)
         experience_service = ExperienceService(session_factory)
         story_service = StoryService(session_factory)
-        server = create_mcp_server(experience_service, story_service)
+        profile_service = ProfileService(session_factory)
+        server = create_mcp_server(
+            experience_service,
+            story_service,
+            profile_service,
+        )
         app = BearerAuthMiddleware(
             server.streamable_http_app(host=settings.mcp_host),
             auth_service,

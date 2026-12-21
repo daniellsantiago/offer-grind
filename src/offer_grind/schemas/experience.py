@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from offer_grind.domain.experiences import validate_experience_date_range
+
 
 class ExperienceCreate(BaseModel):
     company: str
@@ -24,8 +26,7 @@ class ExperienceCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_date_range(self) -> Self:
-        if self.end_date is not None and self.end_date < self.start_date:
-            raise ValueError("end_date must be greater than or equal to start_date.")
+        validate_experience_date_range(self.start_date, self.end_date)
         return self
 
 

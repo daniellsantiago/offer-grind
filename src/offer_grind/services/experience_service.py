@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from offer_grind.database import open_tenant_session
+from offer_grind.domain.experiences import validate_experience_date_range
 from offer_grind.models.experience import Experience
 from offer_grind.schemas.experience import (
     ExperienceCreate,
@@ -74,10 +75,7 @@ class ExperienceService:
 
             next_start_date = updates.get("start_date", experience.start_date)
             next_end_date = updates.get("end_date", experience.end_date)
-            if next_end_date is not None and next_end_date < next_start_date:
-                raise ValueError(
-                    "end_date must be greater than or equal to start_date."
-                )
+            validate_experience_date_range(next_start_date, next_end_date)
 
             for field, value in updates.items():
                 setattr(experience, field, value)

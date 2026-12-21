@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from offer_grind.domain.stories import validate_ready_story
+
 StoryStatus = Literal["draft", "ready", "archived"]
 MetricSource = Literal["measured", "estimated"]
 
@@ -20,32 +22,6 @@ class StoryMetric(BaseModel):
         if not stripped:
             raise ValueError("Field must not be empty.")
         return stripped
-
-
-def validate_ready_story(
-    *,
-    situation: str,
-    task: str,
-    action: str,
-    result: str,
-    metrics: list[StoryMetric],
-    no_metrics: bool,
-) -> None:
-    missing: list[str] = []
-    for name, value in (
-        ("situation", situation),
-        ("task", task),
-        ("action", action),
-        ("result", result),
-    ):
-        if not value.strip():
-            missing.append(name)
-
-    if not metrics and not no_metrics:
-        missing.append("metrics (or set no_metrics=true)")
-
-    if missing:
-        raise ValueError(f"Story can't be ready: missing {', '.join(missing)}")
 
 
 class StoryCreate(BaseModel):
@@ -76,7 +52,7 @@ class StoryCreate(BaseModel):
                 task=self.task,
                 action=self.action,
                 result=self.result,
-                metrics=self.metrics,
+                has_metrics=bool(self.metrics),
                 no_metrics=self.no_metrics,
             )
         return self

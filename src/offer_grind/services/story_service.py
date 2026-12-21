@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from offer_grind.database import open_tenant_session
+from offer_grind.domain.stories import validate_ready_story
 from offer_grind.models.experience import Experience
 from offer_grind.models.story import Story, StoryRevision
 from offer_grind.schemas.story import (
@@ -13,7 +14,6 @@ from offer_grind.schemas.story import (
     StoryStatus,
     StorySummary,
     StoryUpdate,
-    validate_ready_story,
 )
 
 
@@ -113,7 +113,7 @@ class StoryService:
                     task=updates.get("task", story.task),
                     action=updates.get("action", story.action),
                     result=updates.get("result", story.result),
-                    metrics=parsed_metrics,
+                    has_metrics=bool(parsed_metrics),
                     no_metrics=updates.get("no_metrics", story.no_metrics),
                 )
 
