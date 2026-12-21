@@ -22,5 +22,6 @@ def register_prompt_handlers(server: MCPServer) -> None:
 
     @server.prompt()
     def tailor_cv_to_job() -> str:
-        """Recommend the best stories per experience for a specific job description."""
+        """Recommend the best stories per experience for a job, generate the
+        tailored CV in Markdown for review, and render an ATS-friendly PDF."""
         return load_prompt("tailor_cv_to_job")

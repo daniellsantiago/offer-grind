@@ -6,9 +6,12 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from offer_grind.database import open_tenant_session
 from offer_grind.domain.stories import get_missing_ready_fields
+from offer_grind.models.cv_profile import CVProfile
 from offer_grind.models.experience import Experience
 from offer_grind.models.story import Story
 from offer_grind.schemas.profile import (
+    CVProfileResponse,
+    CVProfileUpsert,
     ExperienceWithStories,
     ProfileSnapshot,
     StoryDetail,
@@ -17,13 +20,16 @@ from offer_grind.schemas.story import StoryMetric
 
 
 class ProfileService:
-    """Read-only aggregate views over a user's career data."""
+    """Aggregate views and fixed CV profile persistence for a user's career data."""
 
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
 
     def get_profile_snapshot(self, user_id: UUID) -> ProfileSnapshot:
         with open_tenant_session(self._session_factory, user_id) as session:
+            cv_profile = session.scalar(
+                select(CVProfile).where(CVProfile.user_id == user_id)
+            )
             experiences = session.scalars(
                 select(Experience)
                 .where(Experience.user_id == user_id)
@@ -42,13 +48,39 @@ class ProfileService:
                 )
 
             return ProfileSnapshot(
+                cv_profile=(
+                    CVProfileResponse.model_validate(cv_profile)
+                    if cv_profile is not None
+                    else None
+                ),
                 experiences=[
                     ExperienceWithStories.model_validate(experience).model_copy(
                         update={"stories": stories_by_experience.get(experience.id, [])}
                     )
                     for experience in experiences
-                ]
+                ],
             )
+
+    def upsert_cv_profile(
+        self,
+        user_id: UUID,
+        data: CVProfileUpsert,
+    ) -> CVProfileResponse:
+        serialized = data.model_dump(mode="json")
+        with open_tenant_session(self._session_factory, user_id) as session:
+            profile = session.scalar(
+                select(CVProfile).where(CVProfile.user_id == user_id)
+            )
+            if profile is None:
+                profile = CVProfile(user_id=user_id, **serialized)
+                session.add(profile)
+            else:
+                for field, value in serialized.items():
+                    setattr(profile, field, value)
+
+            session.commit()
+            session.refresh(profile)
+            return CVProfileResponse.model_validate(profile)
 
 
 def _to_story_detail(story: Story) -> StoryDetail:

@@ -15,6 +15,14 @@ class Settings(BaseSettings):
     database_pool_recycle_seconds: int = 1800
     mcp_host: str = "127.0.0.1"
     mcp_port: int = 8000
+    public_base_url: str | None = None
+    cv_download_ttl_seconds: int = 900
+
+    @property
+    def resolved_public_base_url(self) -> str:
+        if self.public_base_url and self.public_base_url.strip():
+            return self.public_base_url.strip().rstrip("/")
+        return f"http://{self.mcp_host}:{self.mcp_port}"
 
 
 def load_settings() -> Settings:

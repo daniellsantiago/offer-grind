@@ -1,9 +1,11 @@
 from mcp.server import MCPServer
 
+from offer_grind.mcp.handlers.cv import register_cv_handlers
 from offer_grind.mcp.handlers.experiences import register_experience_handlers
 from offer_grind.mcp.handlers.profile import register_profile_handlers
 from offer_grind.mcp.handlers.prompts import register_prompt_handlers
 from offer_grind.mcp.handlers.stories import register_story_handlers
+from offer_grind.services.cv_service import CVService
 from offer_grind.services.experience_service import ExperienceService
 from offer_grind.services.profile_service import ProfileService
 from offer_grind.services.story_service import StoryService
@@ -13,6 +15,7 @@ def create_mcp_server(
     experience_service: ExperienceService,
     story_service: StoryService,
     profile_service: ProfileService,
+    cv_service: CVService,
 ) -> MCPServer:
     server = MCPServer(
         "offer-grind",
@@ -25,11 +28,11 @@ def create_mcp_server(
             "offer-grind MCP database to retrieve, structure, and persist their "
             "experiences and stories (from draft to ready).\n"
             "Before guiding the user, proposing workflow steps, or calling "
-            "`get_profile_snapshot` or any `save_*`/`update_*` tool, you MUST "
-            "follow one of the official workflow guides (`profile_onboarding`, "
-            "`refine_story`, or `tailor_cv_to_job`). If the workflow instructions "
-            "are not already in the conversation (via an MCP prompt), call "
-            "`get_workflow_guide` first:\n"
+            "`get_profile_snapshot`, `generate_cv_pdf`, or any `save_*`/`update_*` "
+            "tool, you MUST follow one of the official workflow guides "
+            "(`profile_onboarding`, `refine_story`, or `tailor_cv_to_job`). If the "
+            "workflow instructions are not already in the conversation (via an MCP "
+            "prompt), call `get_workflow_guide` first:\n"
             "- `profile_onboarding`: when no experiences are recorded yet, or the "
             "user wants to onboard their career history/CV and initial story drafts.\n"
             "- `refine_story`: when the user wants to capture a new story for an "
@@ -46,5 +49,6 @@ def create_mcp_server(
     register_experience_handlers(server, experience_service)
     register_story_handlers(server, story_service)
     register_profile_handlers(server, profile_service)
+    register_cv_handlers(server, cv_service)
     register_prompt_handlers(server)
     return server
