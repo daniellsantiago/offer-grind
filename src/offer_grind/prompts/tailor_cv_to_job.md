@@ -1,24 +1,24 @@
 # Tailor CV to Job
 
 ## Goal
-Given a job description, recommend which of the user's saved stories should back each experience on a tailored CV, confirm the selection with the user, generate the complete tailored CV in Markdown for review, and—once approved—render an ATS-friendly PDF with a download link.
+Given a job description, recommend which of the user's saved stories should back each experience on a tailored CV, reuse their saved bullet points as CV bullets where relevant, confirm the selection with the user, generate the complete tailored CV in Markdown for review, and—once approved—render an ATS-friendly PDF with a download link.
 
 ## Initial Context
 1. **Get the job description**:
    - If the user pasted it, use it.
    - If the user shared a link, open it with your own web tools. If you can't read it (blocked, login wall, empty page), ask the user to paste the text.
    - If neither was shared, ask for it.
-2. Call `get_profile_snapshot` once. Do not call `list_experiences`, `list_stories`, or `get_story`.
+2. Call `get_profile_snapshot` once. Do not call `list_experiences`, `list_stories`, or `get_story`. Each story includes its saved bullet points (persisted, approved reusable content, distinct from CV bullets generated for this job).
 3. `draft` stories already include `raw_notes` when present—use `raw_notes` alongside any filled STAR fields when evaluating drafts.
 4. Briefly tell the user you are using their `offer-grind` MCP database and what you are considering (whether their fixed CV profile is saved, plus the number of experiences, stories, and drafts).
 5. If no experiences are recorded, explain that tailoring needs a career history and offer to run the `profile_onboarding` workflow (loading it via `get_workflow_guide` if needed). Stop here.
 
 ## Rules
 - **Language**: Mirror the user's language in conversation, even if the job description is in another language. Translate server values such as `missing_fields` into natural language in the user's language (never echo internal syntax like `no_metrics=true`). For the generated CV content (Markdown and PDF), default to the language of the job description unless the user asks for a different language.
-- **Zero invention in bullets**: Never attribute domains, competencies, scope, deliveries, or results that the stories don't show. Adapting the `Stack:` lines or `SKILLS` section for ATS is allowed **only** with the user's explicit confirmation (Step 5).
-- **Evidence**: Every relevance claim and every bullet point must be traceable to specific content in the story (STAR fields, metrics, or `raw_notes`). If you can't point to it, it doesn't count.
+- **Zero invention in bullets**: Never attribute domains, competencies, scope, deliveries, or results that the stories and their saved bullet points don't show. Adapting the `Stack:` lines or `SKILLS` section for ATS is allowed **only** with the user's explicit confirmation (Step 5).
+- **Evidence**: Every relevance claim and every CV bullet must be traceable to specific content in the story (STAR fields, metrics, `raw_notes`, and saved bullet points). If you can't point to it, it doesn't count.
 - **Stack rule (story selection)**: During Steps 1–3, ignore `experience.stack` and general-purpose languages or frameworks (e.g., Node, Python, Java, Kotlin, Go, Spring, Django) when selecting stories. A story is relevant for what was done, regardless of the language it was built in: an open finance story is strong for an open finance job whether it was built in Python or Java. Technology counts during selection only when it defines the nature of the problem (e.g., long-running workflows on Temporal, event streaming, ML infrastructure) and the story is about that problem.
-- **Persistence boundaries**: Never store job descriptions, analyses, or generated CVs. Only call `save_cv_profile` when collecting missing fixed CV profile fields from the user, or switch to `refine_story` if the user explicitly chooses to refine a selected draft.
+- **Persistence boundaries**: Never store job descriptions, analyses, or generated CVs. This workflow must never call `save_story` or `update_story`; proposing an improvement to saved bullet points is not authorization to update a story. Only call `save_cv_profile` when collecting missing fixed CV profile fields from the user. To refine a selected draft or maintain a story's reusable saved bullet point library, offer to switch to `refine_story` for that specific story.
 - **Source**: Use only the job description (and the page it was linked from). Don't research the company elsewhere unless the user asks.
 - **Compact output**: Show only the recommendation, warnings, and gaps, not your full evaluation of every story. If the user asks why a story was left out, explain.
 
@@ -117,7 +117,9 @@ Stack: <Tech 1>, <Tech 2>, ...
 - Adapt the focus of each role title to match what the job description targets (e.g., `Backend`, `Full-stack`, `Software Engineer`), while **preserving the user's real seniority progression** across roles (never inflate seniority).
 
 ### Bullet guidelines
-- **Count**: Default to **1 bullet per confirmed story**. Generate **2 bullets** from a single story only when it clearly proves two distinct, high-weight signals from the job description without repeating information. Do not enforce a fixed page limit; overall length follows the confirmed story count.
+- **Saved bullet points**: Consider the saved bullet points when evaluating how to represent each selected story. Select the most relevant existing representation based on the job description, using labels as helpful context rather than rigid categories. Prefer existing approved saved bullet points when they adequately represent the relevant aspect of the experience; do not assume every saved bullet point from a story must appear in the CV.
+- **Job-specific CV bullets**: If no saved bullet point adequately represents a relevant aspect of the story, compose a job-specific CV bullet from the underlying STAR information. Generated CV bullets remain transient and are subject to the existing CV review and approval process. Never automatically add job-specific variants to the story's saved bullet point collection.
+- **Count**: Prefer saved bullet points when they adequately represent the relevant aspects of a story, and compose additional job-specific CV bullets only when needed to cover distinct, high-weight signals from the job description without repeating information. Do not enforce a fixed page limit; overall length follows the confirmed story count and selected saved bullet points.
 - **Structure & length**: Start with a direct past-tense action verb, state the concrete technical or product delivery, include relevant context/scale, and end with the concrete outcome or business impact. Keep each bullet crisp (~20–35 words, roughly 2–3 lines).
 - **User's voice, zero AI clichés**: Every bullet must describe a concrete delivery. Never write generic responsibility filler or AI buzzwords (e.g., *"Spearheaded technical initiatives..."*, *"identify and capitalize on opportunities"*, *"leveraged"*, *"results-driven"*, *"cutting-edge"*, *"passionate"*).
 - **Metrics**:
@@ -136,6 +138,15 @@ Stack: <Tech 1>, <Tech 2>, ...
 
 ### Clean output
 - Present the Markdown cleanly without appending extra warning blocks or checklists.
+
+### Suggesting improvements to saved bullet points
+If you identify a meaningful improvement to the reusable saved bullet point library while tailoring:
+1. Present the relevant story and the existing saved bullet point.
+2. Explain why the improvement would be valuable.
+3. Show the proposed new or revised content.
+4. Wait for explicit user approval before taking any next step.
+
+Never call `update_story` or `save_story` from this workflow to persist saved bullet point changes; a suggestion is not authorization to update a story. If the user wants to maintain the reusable library, offer to switch to `refine_story` for that specific story (loading it via `get_workflow_guide`), where the change can be reviewed and persisted.
 
 ## Step 7 — Review and export PDF
 - After showing the Markdown, ask the user to review it and let you know what to adjust (wording, role titles, bullet count, `Stack:` lines, or fixed sections)—or confirm to generate the PDF.

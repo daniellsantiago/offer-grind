@@ -16,7 +16,7 @@ from offer_grind.schemas.profile import (
     ProfileSnapshot,
     StoryDetail,
 )
-from offer_grind.schemas.story import StoryMetric
+from offer_grind.schemas.story import StoryBulletPoint, StoryMetric
 
 
 class ProfileService:
@@ -85,6 +85,10 @@ class ProfileService:
 
 def _to_story_detail(story: Story) -> StoryDetail:
     metrics = [StoryMetric.model_validate(metric) for metric in story.metrics]
+    bullet_points = [
+        StoryBulletPoint.model_validate(bullet_point)
+        for bullet_point in story.bullet_points
+    ]
     raw_notes = (
         story.raw_notes if story.status == "draft" and story.raw_notes.strip() else None
     )
@@ -105,6 +109,7 @@ def _to_story_detail(story: Story) -> StoryDetail:
             "action": story.action,
             "result": story.result,
             "metrics": metrics,
+            "bullet_points": bullet_points,
             "no_metrics": story.no_metrics,
             "raw_notes": raw_notes,
             "status": story.status,

@@ -17,10 +17,11 @@ def register_profile_handlers(
     def get_profile_snapshot() -> ProfileSnapshot:
         """Get the user's fixed CV profile (if saved) and all experiences (most
         recent first), each with its non-archived stories in full, in a single
-        call. Draft stories include raw_notes when present; ready stories omit
-        raw_notes. Each story includes missing_fields (empty when ready
-        requirements are met). Experiences with no stories have an empty
-        stories list."""
+        call. Each story includes its saved bullet points (persisted, approved
+        reusable content distinct from generated CV bullets). Draft stories
+        include raw_notes when present; ready stories omit raw_notes. Each story
+        includes missing_fields (empty when ready requirements are met).
+        Experiences with no stories have an empty stories list."""
         return profile_service.get_profile_snapshot(get_required_user_id())
 
     @server.tool()
