@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -8,6 +8,8 @@ from offer_grind.domain.stories import validate_ready_story
 from offer_grind.models.experience import Experience
 from offer_grind.models.story import Story, StoryRevision
 from offer_grind.schemas.story import (
+    StoryBulletPoint,
+    StoryBulletPointInput,
     StoryCreate,
     StoryMetric,
     StoryResponse,
@@ -39,6 +41,7 @@ class StoryService:
                 action=data.action,
                 result=data.result,
                 metrics=[metric.model_dump() for metric in data.metrics],
+                bullet_points=_serialize_bullet_points(data.bullet_points),
                 no_metrics=data.no_metrics,
                 raw_notes=data.raw_notes,
                 status=data.status,
@@ -98,7 +101,15 @@ class StoryService:
             if story is None:
                 raise ValueError(f"Story {story_id} not found.")
 
-            updates = data.model_dump(exclude_unset=True)
+            updates = data.model_dump(
+                exclude_unset=True,
+                exclude={"bullet_points"},
+            )
+            if (
+                "bullet_points" in data.model_fields_set
+                and data.bullet_points is not None
+            ):
+                updates["bullet_points"] = _serialize_bullet_points(data.bullet_points)
             if not updates:
                 return StoryResponse.model_validate(story)
 
@@ -132,3 +143,16 @@ class StoryService:
             session.commit()
             session.refresh(story)
             return StoryResponse.model_validate(story)
+
+
+def _serialize_bullet_points(
+    bullet_points: list[StoryBulletPointInput],
+) -> list[dict[str, str]]:
+    return [
+        StoryBulletPoint(
+            id=bullet_point.id or uuid4(),
+            label=bullet_point.label,
+            content=bullet_point.content,
+        ).model_dump(mode="json")
+        for bullet_point in bullet_points
+    ]

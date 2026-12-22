@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from offer_grind.schemas.experience import ExperienceResponse
-from offer_grind.schemas.story import StoryMetric, StoryStatus
+from offer_grind.schemas.story import StoryBulletPoint, StoryMetric, StoryStatus
 
 
 def _require_non_empty(value: str) -> str:
@@ -139,6 +139,7 @@ class StoryDetail(BaseModel):
     action: str
     result: str
     metrics: list[StoryMetric]
+    bullet_points: list[StoryBulletPoint]
     no_metrics: bool
     raw_notes: str | None = None
     status: StoryStatus

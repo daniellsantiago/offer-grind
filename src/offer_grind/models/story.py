@@ -73,6 +73,12 @@ class Story(Base):
         default=list,
         server_default=text("'[]'::jsonb"),
     )
+    bullet_points: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'::jsonb"),
+    )
     no_metrics: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
